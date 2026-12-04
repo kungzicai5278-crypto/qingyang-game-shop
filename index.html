@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>黎明之巅 · 极速代充价目表</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        esports: {
+                            950: '#0b0f19',
+                            900: '#111625',
+                            850: '#161d30',
+                            800: '#1c253c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 隐藏横向滚动条并优化移动端点击体验 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        body { -webkit-tap-highlight-color: transparent; }
+    </style>
+</head>
+<body class="bg-esports-950 text-slate-100 font-sans min-h-screen pb-12 selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- 顶部吸顶导航栏 -->
+    <header class="sticky top-0 z-40 bg-esports-950/90 backdrop-blur-xl border-b border-slate-800/80">
+        <div class="max-w-4xl mx-auto px-3.5 sm:px-5 pt-3.5 pb-2.5 space-y-3">
+            <!-- 品牌标题区 + 右上角低调管理锁头 -->
+            <div class="flex items-center justify-between gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 p-0.5 shadow-lg shadow-amber-500/20 shrink-0">
+                        <div class="w-full h-full rounded-[14px] bg-esports-900 flex items-center justify-center">
+                            <i data-lucide="flame" class="w-5 h-5 text-amber-400"></i>
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 id="shop-title-text" class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-amber-200 via-amber-400 to-orange-400 bg-clip-text text-transparent truncate">
+                            黎明之巅 · 极速代充价目表
+                        </h1>
+                        <p id="shop-subtitle-text" class="text-[11px] sm:text-xs text-slate-400 truncate">
+                            官方渠道 · 安全秒到 · 点击收款号码可一键复制
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 右上角低调锁头按钮（保留入口，界面无任何密码提示） -->
+                <button onclick="openAdminPanel()" title="管理入口" aria-label="管理入口"
+                    class="p-2 rounded-xl bg-esports-900/80 hover:bg-esports-800 border border-slate-800/80 text-slate-500 hover:text-amber-400 active:scale-95 transition-all shrink-0">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- 快速搜索框 -->
+            <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" oninput="handleSearch(this.value)"
+                    placeholder="快速搜索钻石 / UC / 点券 / 通行证 / 价格..."
+                    class="w-full pl-10 pr-9 py-2 rounded-xl bg-esports-900 border border-slate-800 focus:border-amber-500/60 focus:outline-none text-xs sm:text-sm text-slate-100 placeholder:text-slate-500 transition-colors">
+                <button id="clear-search-btn" onclick="clearSearch()"
+                    class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-500 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- 游戏主分类横向滚动导航 -->
+            <nav id="game-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+                <!-- 动态渲染 5 个游戏分类 Tab -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- 主内容价目展示区 -->
+    <main class="max-w-4xl mx-auto px-3.5 sm:px-5 pt-4 space-y-6">
+
+        <!-- 当前游戏提示横幅 -->
+        <div id="game-banner" class="px-3.5 py-2.5 rounded-2xl bg-esports-900/90 border border-slate-800/90 flex items-center gap-2.5 text-xs text-slate-300">
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/30 font-bold shrink-0">说明</span>
+            <p id="game-notice-text" class="leading-relaxed">以下为最新实时报价（单位：缅币 Ks），选好档位后可直接滑到底部复制收款账号转账并联系客服。</p>
+        </div>
+
+        <!-- 价目表分组列表容器 -->
+        <div id="sections-container" class="space-y-6">
+            <!-- 动态渲染各个子分区及价格卡片 -->
+        </div>
+
+        <!-- 底部收款方式与联系专区 -->
+        <section id="payment-section" class="pt-4 border-t border-slate-800/80 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="w-1.5 h-4 rounded-full bg-amber-400"></div>
+                    <h2 class="font-extrabold text-sm sm:text-base text-white">官方指定收款账号 (点击复制号码)</h2>
+                </div>
+                <span id="contact-badge" class="text-[11px] text-cyan-400 font-medium text-right">转账后请发截图联系客服</span>
+            </div>
+
+            <div id="payment-cards-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <!-- 动态渲染 KBZPay / WavePay / UAB Pay 收款卡片 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 收款二维码查看大图弹窗（仅当已上传二维码时展示入口） -->
+    <div id="qr-preview-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeQrPreview()">
+        <div class="w-full max-w-xs bg-esports-900 border border-slate-800 rounded-3xl p-5 text-center space-y-3.5 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <span id="qr-modal-title" class="font-bold text-sm text-amber-400">收款二维码</span>
+                <button onclick="closeQrPreview()" class="p-1.5 rounded-xl bg-esports-800 text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="w-52 h-52 mx-auto rounded-2xl bg-white p-2.5 flex items-center justify-center overflow-hidden">
+                <img id="qr-modal-img" src="" alt="收款码" class="w-full h-full object-contain">
+            </div>
+            <div>
+                <p id="qr-modal-num" class="font-mono font-extrabold text-lg text-white">09757273680</p>
+                <p id="qr-modal-name" class="text-xs text-slate-400 mt-0.5"></p>
+            </div>
+            <button onclick="copyModalPayNumber()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs active:scale-95 transition-all">
+                一键复制收款号码
+            </button>
+        </div>
+    </div>
+
+    <!-- 老板后台密码验证弹窗（无任何默认密码提示，仅自己知晓） -->
+    <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-xs bg-esports-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-center shadow-2xl">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-bold text-base text-white">管理验证</h3>
+                <p class="text-xs text-slate-400 mt-1">请输入管理密码</p>
+            </div>
+            <input type="password" id="admin-pin-input" placeholder="请输入管理密码" maxlength="20"
+                onkeydown="if(event.key==='Enter') verifyAdminPin()"
+                class="w-full px-4 py-2.5 rounded-xl bg-esports-950 border border-slate-700 text-center font-mono text-base tracking-widest text-white focus:border-amber-500 focus:outline-none">
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeAdminAuth()" class="py-2.5 rounded-xl bg-esports-800 text-slate-300 text-xs font-semibold">取消</button>
+                <button onclick="verifyAdminPin()" class="py-2.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">验证进入</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 老板后台管理面板 -->
+    <div id="admin-panel-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="w-full max-w-2xl bg-esports-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[92vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="font-extrabold text-base text-white">价目表与收款配置后台</h3>
+                </div>
+                <button onclick="closeAdminPanel()" class="p-1.5 rounded-xl bg-esports-800 text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- 后台切换标签 -->
+            <div class="flex gap-2 border-b border-slate-800 pb-2 overflow-x-auto no-scrollbar">
+                <button onclick="switchAdminTab('prices')" id="admin-tab-prices" class="px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold shrink-0">
+                    1. 修改游戏价格
+                </button>
+                <button onclick="switchAdminTab('payments')" id="admin-tab-payments" class="px-3.5 py-1.5 rounded-xl bg-esports-800 text-slate-300 text-xs font-bold shrink-0">
+                    2. 收款账号与二维码
+                </button>
+                <button onclick="switchAdminTab('backup')" id="admin-tab-backup" class="px-3.5 py-1.5 rounded-xl bg-esports-800 text-slate-300 text-xs font-bold shrink-0">
+                    3. 店铺设置与备份
+                </button>
+            </div>
+
+            <!-- 后台滚动编辑区 -->
+            <div class="flex-1 overflow-y-auto space-y-4 pr-1">
+
+                <!-- Tab 1: 修改价格 -->
+                <div id="admin-panel-prices" class="space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="admin-section-select" onchange="renderAdminPriceRows()" class="flex-1 px-3 py-2 rounded-xl bg-esports-950 border border-slate-700 text-xs text-white focus:outline-none">
+                        </select>
+                        <button onclick="addAdminPriceRow()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center justify-center gap-1 shrink-0">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> 新增档位
+                        </button>
+                    </div>
+                    <div id="admin-price-rows" class="space-y-2">
+                        <!-- 动态生成编辑行 -->
+                    </div>
+                </div>
+
+                <!-- Tab 2: 收款账号与二维码 -->
+                <div id="admin-panel-payments" class="hidden space-y-3.5">
+                    <!-- KBZPay -->
+                    <div class="p-3.5 rounded-2xl bg-esports-950 border border-blue-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-blue-400">KBZPay (KPay)</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="removeAdminQr('kpay')" id="btn-rm-qr-kpay" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px]">移除二维码</button>
+                                <label class="px-2.5 py-1 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 text-[11px] font-semibold cursor-pointer">
+                                    上传二维码
+                                    <input type="file" accept="image/*" onchange="uploadAdminQr(event, 'kpay')" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="inp-pay-num-kpay" placeholder="KPay 号码" class="px-3 py-2 rounded-xl bg-esports-900 border border-slate-700 text-xs text-white font-mono">
+                            <input type="text" id="inp-pay-name-kpay" placeholder="收款人姓名 (选填)" class="px-3 py-2 rounded-xl bg-esports-900 border border-slate-700 text-xs text-white">
+                        </div>
+                    </div>
+
+                    <!-- WavePay -->
+                    <div class="p-3.5 rounded-2xl bg-esports-950 border border-amber-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-amber-400">WavePay</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="removeAdminQr('wave')" id="btn-rm-qr-wave" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px]">移除二维码</button>
+                                <label class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[11px] font-semibold cursor-pointer">
+                                    上传二维码
+                                    <input type="file" accept="image/*" onchange="uploadAdminQr(event, 'wave')" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="inp-pay-num-wave" placeholder="WavePay 号码" class="px-3 py-2 rounded-xl bg-esports-900 border border-slate-700 text-xs text-white font-mono">
+                            <input type="text" id="inp-pay-name-wave" placeholder="收款人姓名 (选填)" class="px-3 py-2 rounded-xl bg-esports-900 border border-slate-700 text-xs text-white">
+                        </div>
+                    </div>
+
+                    <!-- UAB Pay -->
+                    <div class="p-3.5 rounded-2xl bg-esports-950 border border-purple-500/30 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-purple-400">UAB Pay (UQB)</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="removeAdminQr('uqb')" id="btn-rm-qr-uqb" class="hidden px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-[11px]">移除二维码</button>
+                                <label class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 text-[11px] font-semibold cursor-pointer">
+                                    上传二维码
+                                    <input type="file" accept="image/*" onchange="uploadAdminQr(event, 'uqb')" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="inp-pay-num-uqb" placeholder="UAB Pay 号码" class="px-3 py-2 rounded-xl bg-esports-900 border border-slate-700 text-xs text-white font-mono">
+                            <input type="text" id="inp-pay-name-uqb" placeholder="收款人姓名 (选填)" class="px-3 py-2 rounded-xl bg-esports-900 border border-slate-700 text-xs text-white">
+                        </div>
+                    </div>
+
+                    <button onclick="saveAdminPayments()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
+                        保存收款账号信息
+                    </button>
+                </div>
+
+                <!-- Tab 3: 店铺设置与备份 -->
+                <div id="admin-panel-backup" class="hidden space-y-3.5">
+                    <div class="p-3.5 rounded-2xl bg-esports-950 border border-slate-800 space-y-3">
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">顶部标题</label>
+                            <input type="text" id="inp-shop-title" class="w-full px-3 py-2 rounded-xl bg-esports-900 border border-slate-700 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">联系方式提示 (例如微信号)</label>
+                            <input type="text" id="inp-contact-tip" placeholder="例如: 微信: LimingTopup · 转账后发截图秒充" class="w-full px-3 py-2 rounded-xl bg-esports-900 border border-slate-700 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">修改管理密码</label>
+                            <input type="password" id="inp-admin-pin" placeholder="输入新管理密码" class="w-full px-3 py-2 rounded-xl bg-esports-900 border border-slate-700 text-xs text-white font-mono">
+                        </div>
+                        <button onclick="saveAdminGeneral()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">
+                            保存设置
+                        </button>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-esports-950 border border-cyan-500/30 space-y-2.5">
+                        <p class="text-xs font-bold text-cyan-300">导出 / 导入价目表配置 (JSON)</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="exportConfigJson()" class="py-2 rounded-xl bg-cyan-500/20 text-cyan-300 text-xs font-bold">导出备份</button>
+                            <label class="py-2 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-bold text-center cursor-pointer">
+                                导入备份
+                                <input type="file" accept=".json,application/json" onchange="importConfigJson(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-rose-950/20 border border-rose-500/30 flex items-center justify-between">
+                        <span class="text-xs text-rose-300 font-semibold">恢复默认价格表</span>
+                        <button onclick="resetDefaultCatalog()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 text-xs font-bold">重置</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 顶部 Toast 复制提示 -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-full bg-slate-900/95 border border-amber-500/50 text-white text-xs font-semibold shadow-2xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-msg">已复制号码</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 五大游戏完整价目表数据
+        // ==========================================
+        const DEFAULT_CATALOG = [
+            {
+                id: 'mlbb',
+                name: 'MLBB 黎明之巅',
+                icon: 'swords',
+                notice: 'MLBB 黎明之巅：常规直充与通行证即时秒充；缅甸服特惠约10分钟内到账。',
+                subSections: [
+                    {
+                        id: 'mlbb_std',
+                        title: '黎明之巅常规直充 & 通行证 (即时秒充)',
+                        badge: '即时秒充',
+                        items: [
+                            { id: 'ml_wdp', name: 'Weekly Pass (WDP)', price: 8300, tag: '周卡' },
+                            { id: 'ml_sl', name: 'Starlight Card', price: 12950, tag: '星光卡' },
+                            { id: 'ml_tw', name: 'Twilight Pass', price: 44200, tag: '暮光卡' },
+                            { id: 'ml_elite', name: '精英套餐 (即时)', price: 4300, tag: '套餐' },
+                            { id: 'ml_epic', name: '史诗级月度套餐 (即时)', price: 21500, tag: '套餐' },
+                            { id: 'ml_ddo50', name: '50 2x (首充双倍 DDO)', price: 4300, tag: '双倍' },
+                            { id: 'ml_ddo150', name: '150 2x (首充双倍 DDO)', price: 12850, tag: '双倍' },
+                            { id: 'ml_ddo250', name: '250 2x (首充双倍 DDO)', price: 20700, tag: '双倍' },
+                            { id: 'ml_ddo500', name: '500 2x (首充双倍 DDO)', price: 42400, tag: '双倍' },
+                            { id: 'ml_86', name: '86 钻石', price: 6750 },
+                            { id: 'ml_172', name: '172 钻石', price: 13400 },
+                            { id: 'ml_257', name: '257 钻石', price: 19550 },
+                            { id: 'ml_343', name: '343 钻石', price: 26300 },
+                            { id: 'ml_429', name: '429 钻石', price: 31900 },
+                            { id: 'ml_514', name: '514 钻石', price: 37400 },
+                            { id: 'ml_600', name: '600 钻石', price: 45850 },
+                            { id: 'ml_706', name: '706 钻石', price: 52750 },
+                            { id: 'ml_878', name: '878 钻石', price: 66150 },
+                            { id: 'ml_963', name: '963 钻石', price: 72300 },
+                            { id: 'ml_1049', name: '1049 钻石', price: 79050 },
+                            { id: 'ml_1135', name: '1135 钻石', price: 85700 },
+                            { id: 'ml_1412', name: '1412 钻石', price: 105500 },
+                            { id: 'ml_2195', name: '2195 钻石', price: 159500 },
+                            { id: 'ml_3688', name: '3688 钻石', price: 266000 },
+                            { id: 'ml_5532', name: '5532 钻石', price: 401200 },
+                            { id: 'ml_9288', name: '9288 钻石', price: 666600 }
+                        ]
+                    },
+                    {
+                        id: 'mlbb_mm',
+                        title: '缅甸服特惠价 (Myanmar Server · 约10分钟到账)',
+                        badge: '缅服特惠',
+                        items: [
+                            { id: 'mm_202', name: '202 钻石', price: 13000 },
+                            { id: 'mm_404', name: '404 钻石', price: 25900 },
+                            { id: 'mm_829', name: '829 钻石', price: 49800 },
+                            { id: 'mm_1233', name: '1,233 钻石', price: 76200 },
+                            { id: 'mm_1435', name: '1,435 钻石', price: 88400 },
+                            { id: 'mm_2157', name: '2,157 钻石', price: 130000 },
+                            { id: 'mm_3489', name: '3,489 钻石', price: 200000 },
+                            { id: 'mm_4362', name: '4,362 钻石', price: 259900 },
+                            { id: 'mm_6598', name: '6,598 钻石', price: 385700 },
+                            { id: 'mm_8796', name: '8,796 钻石', price: 507500 },
+                            { id: 'mm_10953', name: '10,953 钻石', price: 638500 },
+                            { id: 'mm_15349', name: '15,349 钻石 (NEW)', price: 902200, tag: 'NEW' }
+                        ]
+                    },
+                    {
+                        id: 'mlbb_pts',
+                        title: '宝石积分转换 (Gemstone to Points)',
+                        badge: '积分转换',
+                        items: [
+                            { id: 'pt_588', name: '588 钻', price: 42000 },
+                            { id: 'pt_1201', name: '1201 钻', price: 83500 },
+                            { id: 'pt_1794', name: '1794 钻', price: 123500 },
+                            { id: 'pt_2402', name: '2402 钻', price: 164000 },
+                            { id: 'pt_3052', name: '3052 钻', price: 205000 },
+                            { id: 'pt_6238', name: '6238 钻', price: 415000 },
+                            { id: 'pt_9290', name: '9290 钻', price: 615000 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'pubg',
+                name: 'PUBG GLOBAL',
+                icon: 'crosshair',
+                notice: 'PUBG GLOBAL：UID 直充秒到账；QR LOGIN 扫码登录档位需等待约 10 分钟。',
+                subSections: [
+                    {
+                        id: 'pubg_uid',
+                        title: 'PUBG GLOBAL (UID 直充)',
+                        badge: 'UID直充',
+                        items: [
+                            { id: 'pg_60', name: '60 UC', price: 5000 },
+                            { id: 'pg_325', name: '325 UC', price: 25000 },
+                            { id: 'pg_660', name: '660 UC', price: 49500 },
+                            { id: 'pg_1800', name: '1800 UC', price: 126500 },
+                            { id: 'pg_3850', name: '3850 UC', price: 247000 },
+                            { id: 'pg_8100', name: '8100 UC', price: 490000 }
+                        ]
+                    },
+                    {
+                        id: 'pubg_qr',
+                        title: 'PUBG QR LOGIN (扫码登录 · 约10分钟到账)',
+                        badge: '约10分钟',
+                        items: [
+                            { id: 'pg_qr2100', name: '2100+ UC', price: 131000, tag: 'QR扫码' },
+                            { id: 'pg_qr4200', name: '4200+ UC', price: 262000, tag: 'QR扫码' },
+                            { id: 'pg_qr9100', name: '9100+ UC', price: 520000, tag: 'QR扫码' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'coc',
+                name: 'COC & 皇室战争',
+                icon: 'shield',
+                notice: 'COC & 皇室战争：Supercell 账号登录 + 验证码 (Log In + OTP)，请私信发送邮箱及验证码。',
+                subSections: [
+                    {
+                        id: 'coc_gems',
+                        title: 'Clash of Clans 宝石 (Log In + OTP)',
+                        badge: 'Log In+OTP',
+                        items: [
+                            { id: 'coc_80', name: '80 Gems', price: 2800 },
+                            { id: 'coc_500', name: '500 Gems', price: 12500 },
+                            { id: 'coc_1200', name: '1,200 Gems', price: 24500 },
+                            { id: 'coc_2500', name: '2,500 Gems', price: 46000 },
+                            { id: 'coc_6500', name: '6,500 Gems', price: 114000 },
+                            { id: 'coc_14000', name: '14,000 Gems', price: 225000 }
+                        ]
+                    },
+                    {
+                        id: 'coc_pass',
+                        title: 'Gold Pass & Event Pass',
+                        badge: '令牌礼包',
+                        items: [
+                            { id: 'coc_119', name: '$1.19 档位', price: 6500 },
+                            { id: 'coc_149', name: '$1.49 档位', price: 8000 },
+                            { id: 'coc_349', name: '$3.49 档位', price: 17500 },
+                            { id: 'coc_399', name: '$3.99 档位', price: 20000 }
+                        ]
+                    },
+                    {
+                        id: 'cr_packs',
+                        title: 'Clash Royale 皇室战争 (Log In + OTP)',
+                        badge: 'Log In+OTP',
+                        items: [
+                            { id: 'cr_499', name: '$4.99 档位', price: 24500 },
+                            { id: 'cr_699', name: '$6.99 档位', price: 35000 },
+                            { id: 'cr_999', name: '$9.99 档位', price: 50000 }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'hok',
+                name: 'Honor of Kings 国际服',
+                icon: 'crown',
+                notice: 'Honor of Kings 国际服：点券直充与特惠礼包、周卡极速秒接单。',
+                subSections: [
+                    {
+                        id: 'hok_tokens',
+                        title: '国际服点券直充',
+                        badge: '极速秒充',
+                        items: [
+                            { id: 'hok_16', name: '16 点券', price: 800 },
+                            { id: 'hok_80', name: '80 点券', price: 3850 },
+                            { id: 'hok_240', name: '240 点券', price: 11400 },
+                            { id: 'hok_400', name: '400 点券', price: 19050 },
+                            { id: 'hok_560', name: '560 点券', price: 26650 },
+                            { id: 'hok_800', name: '800 点券', price: 38000 },
+                            { id: 'hok_1200', name: '1200 点券', price: 57000 },
+                            { id: 'hok_2400', name: '2400 点券', price: 114050 },
+                            { id: 'hok_4000', name: '4000 点券', price: 190100 },
+                            { id: 'hok_8000', name: '8000 点券', price: 380150 }
+                        ]
+                    },
+                    {
+                        id: 'hok_bundles',
+                        title: '特惠礼包 & 周卡',
+                        badge: '特惠服务',
+                        items: [
+                            { id: 'hok_dtlb', name: '双倍点券福袋 (dtlb)', price: 1500, tag: '礼包' },
+                            { id: 'hok_hpvp', name: '荣耀积分超值礼包 (hpvp)', price: 1500, tag: '礼包' },
+                            { id: 'hok_sprp', name: '普通充值返利包 (sprp)', price: 1500, tag: '礼包' },
+                            { id: 'hok_pprp', name: '高级充值返利包 (pprp)', price: 5300, tag: '礼包' },
+                            { id: 'hok_wc', name: '普通周卡 (wc)', price: 4400, tag: '周卡' },
+                            { id: 'hok_wcp', name: '高级周卡 Plus (wcp)', price: 13000, tag: '周卡Plus' }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'mcgg',
+                name: 'Magic Chess: Go Go',
+                icon: 'sparkles',
+                notice: 'Magic Chess: Go Go：全档位钻石直充、周卡套餐与首充双倍优惠，即时到账。',
+                subSections: [
+                    {
+                        id: 'mc_pass',
+                        title: 'Weekly Pass & 套餐 & 首充双倍',
+                        badge: '特惠套餐',
+                        items: [
+                            { id: 'mc_wdp', name: 'Weekly Pass (WDP)', price: 8000, tag: '周卡' },
+                            { id: 'mc_tw', name: 'Twilight Pass', price: 42000, tag: '通行证' },
+                            { id: 'mc_elite', name: '精英套餐 (即时)', price: 4100, tag: '套餐' },
+                            { id: 'mc_epic', name: '史诗级月度套餐 (即时)', price: 20000, tag: '套餐' },
+                            { id: 'mc_ddo50', name: '50 2x (首充双倍)', price: 4050, tag: '双倍' },
+                            { id: 'mc_ddo150', name: '150 2x (首充双倍)', price: 12200, tag: '双倍' },
+                            { id: 'mc_ddo250', name: '250 2x (首充双倍)', price: 20100, tag: '双倍' },
+                            { id: 'mc_ddo500', name: '500 2x (首充双倍)', price: 41250, tag: '双倍' }
+                        ]
+                    },
+                    {
+                        id: 'mc_diamonds',
+                        title: '钻石直充档位',
+                        badge: '直充秒到',
+                        items: [
+                            { id: 'mc_86', name: '86 钻', price: 6250 },
+                            { id: 'mc_172', name: '172 钻', price: 12500 },
+                            { id: 'mc_257', name: '257 钻', price: 19100 },
+                            { id: 'mc_343', name: '343 钻', price: 25450 },
+                            { id: 'mc_429', name: '429 钻', price: 31800 },
+                            { id: 'mc_514', name: '514 钻', price: 38200 },
+                            { id: 'mc_600', name: '600 钻', price: 44550 },
+                            { id: 'mc_706', name: '706 钻', price: 50900 },
+                            { id: 'mc_878', name: '878 钻', price: 63650 },
+                            { id: 'mc_963', name: '963 钻', price: 70000 },
+                            { id: 'mc_1049', name: '1049 钻', price: 76350 },
+                            { id: 'mc_1135', name: '1135 钻', price: 82700 },
+                            { id: 'mc_1412', name: '1412 钻', price: 101800 },
+                            { id: 'mc_2195', name: '2195 钻', price: 152700 },
+                            { id: 'mc_3688', name: '3688 钻', price: 254550 },
+                            { id: 'mc_5532', name: '5532 钻', price: 381800 },
+                            { id: 'mc_9288', name: '9288 钻', price: 636300 }
+                        ]
+                    }
+                ]
+            }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            shopTitle: '黎明之巅 · 极速代充价目表',
+            contactTip: '转账后请发截图联系客服',
+            adminPin: '8888',
+            payments: {
+                kpay: {
+                    label: 'KBZPay (KPay)',
+                    number: '09757273680',
+                    name: 'Mg Khant Phone Kyaw',
+                    badgeClass: 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+                    qr: ''
+                },
+                wave: {
+                    label: 'WavePay',
+                    number: '09423713012',
+                    name: '',
+                    badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                    qr: ''
+                },
+                uqb: {
+                    label: 'UAB Pay (UQB)',
+                    number: '09757273680',
+                    name: '',
+                    badgeClass: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+                    qr: ''
+                }
+            }
+        };
+
+        // ==========================================
+        // 2. 本地存储初始化
+        // ==========================================
+        const KEY_CATALOG = 'dawn_pricelist_catalog_v2';
+        const KEY_SETTINGS = 'dawn_pricelist_settings_v2';
+
+        let catalog = [];
+        let settings = {};
+        let activeGameId = 'mlbb';
+        let searchQuery = '';
+        let currentModalPayNum = '';
+
+        function initData() {
+            try {
+                const rawCat = localStorage.getItem(KEY_CATALOG);
+                catalog = rawCat ? JSON.parse(rawCat) : JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+
+                const rawSet = localStorage.getItem(KEY_SETTINGS);
+                if (rawSet) {
+                    const parsed = JSON.parse(rawSet);
+                    settings = {
+                        ...DEFAULT_SETTINGS,
+                        ...parsed,
+                        payments: {
+                            kpay: { ...DEFAULT_SETTINGS.payments.kpay, ...(parsed.payments?.kpay || {}) },
+                            wave: { ...DEFAULT_SETTINGS.payments.wave, ...(parsed.payments?.wave || {}) },
+                            uqb: { ...DEFAULT_SETTINGS.payments.uqb, ...(parsed.payments?.uqb || {}) }
+                        }
+                    };
+                } else {
+                    settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+                }
+            } catch (e) {
+                catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+                settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+            }
+        }
+
+        function persistCatalog() {
+            try { localStorage.setItem(KEY_CATALOG, JSON.stringify(catalog)); } catch (e) {}
+        }
+
+        function persistSettings() {
+            try { localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings)); } catch (e) {}
+        }
+
+        function formatKs(num) {
+            return Number(num || 0).toLocaleString('en-US') + ' Ks';
+        }
+
+        // ==========================================
+        // 3. 页面渲染逻辑
+        // ==========================================
+        function renderPage() {
+            document.getElementById('shop-title-text').textContent = settings.shopTitle;
+            document.getElementById('contact-badge').textContent = settings.contactTip;
+
+            renderGameTabs();
+            renderSections();
+            renderPaymentCards();
+            lucide.createIcons();
+        }
+
+        function renderGameTabs() {
+            const container = document.getElementById('game-tabs');
+            container.innerHTML = '';
+
+            catalog.forEach(game => {
+                const isActive = game.id === activeGameId && !searchQuery.trim();
+                const btn = document.createElement('button');
+                btn.className = `px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 shrink-0 transition-all border ${
+                    isActive
+                        ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 border-amber-300 shadow-md shadow-amber-500/20'
+                        : 'bg-esports-900 hover:bg-esports-800 text-slate-300 border-slate-800'
+                }`;
+                btn.innerHTML = `<i data-lucide="${game.icon || 'gamepad-2'}" class="w-4 h-4"></i><span>${game.name}</span>`;
+                btn.onclick = () => {
+                    searchQuery = '';
+                    document.getElementById('search-input').value = '';
+                    document.getElementById('clear-search-btn').classList.add('hidden');
+                    activeGameId = game.id;
+                    renderPage();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderSections() {
+            const container = document.getElementById('sections-container');
+            const noticeEl = document.getElementById('game-notice-text');
+            container.innerHTML = '';
+
+            const q = searchQuery.trim().toLowerCase();
+
+            // 搜索模式：跨所有游戏筛选匹配项
+            if (q !== '') {
+                noticeEl.textContent = `正在筛选包含 “${searchQuery.trim()}” 的所有游戏档位：`;
+                let totalFound = 0;
+
+                catalog.forEach(game => {
+                    game.subSections.forEach(sub => {
+                        const matchedItems = sub.items.filter(item =>
+                            item.name.toLowerCase().includes(q) ||
+                            String(item.price).includes(q) ||
+                            game.name.toLowerCase().includes(q) ||
+                            (item.tag && item.tag.toLowerCase().includes(q))
+                        );
+
+                        if (matchedItems.length > 0) {
+                            totalFound += matchedItems.length;
+                            container.appendChild(buildSubSectionBlock(`${game.name} · ${sub.title}`, sub.badge, matchedItems));
+                        }
+                    });
+                });
+
+                if (totalFound === 0) {
+                    container.innerHTML = `
+                        <div class="py-14 text-center rounded-2xl bg-esports-900/60 border border-slate-800 text-slate-400 text-xs">
+                            没有找到与 “${searchQuery.trim()}” 相关的档位，请换个关键词试试
+                        </div>`;
+                }
+                return;
+            }
+
+            // 常规游戏浏览模式
+            const currentGame = catalog.find(g => g.id === activeGameId) || catalog[0];
+            if (!currentGame) return;
+
+            noticeEl.textContent = currentGame.notice || '以下为最新实时报价（单位：缅币 Ks），选好档位后可直接滑到底部复制收款账号转账。';
+
+            currentGame.subSections.forEach(sub => {
+                container.appendChild(buildSubSectionBlock(sub.title, sub.badge, sub.items));
+            });
+        }
+
+        function buildSubSectionBlock(title, badgeText, items) {
+            const section = document.createElement('section');
+            section.className = 'space-y-3';
+
+            section.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-1.5 h-4 rounded-full bg-amber-400 shrink-0"></span>
+                        <h2 class="font-bold text-sm sm:text-base text-slate-100 truncate">${title}</h2>
+                    </div>
+                    ${badgeText ? `<span class="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-400 border border-cyan-500/25 text-[11px] font-semibold shrink-0">${badgeText}</span>` : ''}
+                </div>
+            `;
+
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3';
+
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'p-3 sm:p-3.5 rounded-2xl bg-esports-900/95 hover:bg-esports-850 border border-slate-800/90 hover:border-amber-500/40 transition-all flex flex-col justify-between gap-2';
+
+                const tagBadge = item.tag
+                    ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                        item.tag === 'NEW' || item.tag === '双倍'
+                            ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                            : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                    }">${item.tag}</span>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-1.5">
+                        <span class="font-semibold text-xs sm:text-sm text-slate-100 leading-snug">${item.name}</span>
+                        ${tagBadge}
+                    </div>
+                    <div class="pt-2 border-t border-slate-800/70 flex items-baseline justify-between">
+                        <span class="font-mono font-extrabold text-sm sm:text-base text-amber-400 tracking-tight">${formatKs(item.price)}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            section.appendChild(grid);
+            return section;
+        }
+
+        function renderPaymentCards() {
+            const grid = document.getElementById('payment-cards-grid');
+            grid.innerHTML = '';
+
+            ['kpay', 'wave', 'uqb'].forEach(key => {
+                const p = settings.payments[key];
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-2xl bg-esports-900 border border-slate-800 hover:border-slate-700 transition-all flex flex-col justify-between gap-3';
+
+                const qrButtonHtml = p.qr
+                    ? `<button onclick="openQrPreview('${key}')" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1 active:scale-95 transition-all">
+                           <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                           <span>收款码</span>
+                       </button>`
+                    : '';
+
+                card.innerHTML = `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold border ${p.badgeClass}">${p.label}</span>
+                            ${qrButtonHtml}
+                        </div>
+                        <p class="font-mono font-extrabold text-base sm:text-lg text-white tracking-wider pt-1">${p.number || '暂未设置'}</p>
+                        ${p.name ? `<p class="text-xs text-slate-400">户名：${p.name}</p>` : '<p class="text-xs text-slate-500">点击下方按钮复制号码</p>'}
+                    </div>
+                    <button onclick="copyNumber('${p.number}', '${p.label}')"
+                        class="w-full py-2 rounded-xl bg-esports-800 hover:bg-amber-500 text-amber-400 hover:text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>一键复制号码</span>
+                    </button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // 4. 搜索与二维码预览弹窗
+        // ==========================================
+        function handleSearch(val) {
+            searchQuery = val;
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (val.trim()) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            renderGameTabs();
+            renderSections();
+            lucide.createIcons();
+        }
+
+        function clearSearch() {
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('clear-search-btn').classList.add('hidden');
+            renderPage();
+        }
+
+        function openQrPreview(key) {
+            const p = settings.payments[key];
+            if (!p || !p.qr) return;
+            currentModalPayNum = p.number;
+            document.getElementById('qr-modal-title').textContent = `${p.label} 收款码`;
+            document.getElementById('qr-modal-img').src = p.qr;
+            document.getElementById('qr-modal-num').textContent = p.number;
+            document.getElementById('qr-modal-name').textContent = p.name ? `户名：${p.name}` : '';
+            document.getElementById('qr-preview-modal').classList.remove('hidden');
+        }
+
+        function closeQrPreview() {
+            document.getElementById('qr-preview-modal').classList.add('hidden');
+        }
+
+        function copyModalPayNumber() {
+            copyNumber(currentModalPayNum, '收款');
+        }
+
+        // ==========================================
+        // 5. 老板后台验证与编辑面板
+        // ==========================================
+        function openAdminPanel() {
+            document.getElementById('admin-pin-input').value = '';
+            document.getElementById('admin-auth-modal').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => document.getElementById('admin-pin-input').focus(), 80);
+        }
+
+        function closeAdminAuth() {
+            document.getElementById('admin-auth-modal').classList.add('hidden');
+        }
+
+        function verifyAdminPin() {
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === (settings.adminPin || '8888')) {
+                document.getElementById('admin-auth-modal').classList.add('hidden');
+                openAdminEditorModal();
+            } else {
+                showToast('密码错误');
+            }
+        }
+
+        function openAdminEditorModal() {
+            const select = document.getElementById('admin-section-select');
+            select.innerHTML = '';
+            catalog.forEach((g, gIdx) => {
+                g.subSections.forEach((sub, sIdx) => {
+                    const opt = document.createElement('option');
+                    opt.value = `${gIdx}|${sIdx}`;
+                    opt.textContent = `${g.name} — ${sub.title}`;
+                    select.appendChild(opt);
+                });
+            });
+
+            renderAdminPriceRows();
+
+            ['kpay', 'wave', 'uqb'].forEach(k => {
+                document.getElementById(`inp-pay-num-${k}`).value = settings.payments[k].number || '';
+                document.getElementById(`inp-pay-name-${k}`).value = settings.payments[k].name || '';
+                const rmBtn = document.getElementById(`btn-rm-qr-${k}`);
+                if (settings.payments[k].qr) rmBtn.classList.remove('hidden');
+                else rmBtn.classList.add('hidden');
+            });
+
+            document.getElementById('inp-shop-title').value = settings.shopTitle || '';
+            document.getElementById('inp-contact-tip').value = settings.contactTip || '';
+            document.getElementById('inp-admin-pin').value = '';
+
+            switchAdminTab('prices');
+            document.getElementById('admin-panel-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('admin-panel-modal').classList.add('hidden');
+            renderPage();
+        }
+
+        function switchAdminTab(tab) {
+            ['prices', 'payments', 'backup'].forEach(t => {
+                const btn = document.getElementById(`admin-tab-${t}`);
+                const panel = document.getElementById(`admin-panel-${t}`);
+                if (t === tab) {
+                    btn.className = 'px-3.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold shrink-0';
+                    panel.classList.remove('hidden');
+                } else {
+                    btn.className = 'px-3.5 py-1.5 rounded-xl bg-esports-800 text-slate-300 text-xs font-bold shrink-0';
+                    panel.classList.add('hidden');
+                }
+            });
+        }
+
+        function renderAdminPriceRows() {
+            const val = document.getElementById('admin-section-select').value;
+            if (!val) return;
+            const [gIdx, sIdx] = val.split('|').map(Number);
+            const items = catalog[gIdx].subSections[sIdx].items;
+            const container = document.getElementById('admin-price-rows');
+            container.innerHTML = '';
+
+            items.forEach((item, idx) => {
+                const row = document.createElement('div');
+                row.className = 'p-2.5 rounded-xl bg-esports-950 border border-slate-800 flex items-center gap-2';
+                row.innerHTML = `
+                    <input type="text" value="${item.name}" onchange="editItemData(${gIdx}, ${sIdx}, ${idx}, 'name', this.value)"
+                        class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-esports-900 border border-slate-700 text-xs text-white">
+                    <div class="flex items-center gap-1 shrink-0">
+                        <input type="number" value="${item.price}" onchange="editItemData(${gIdx}, ${sIdx}, ${idx}, 'price', Number(this.value))"
+                            class="w-24 px-2.5 py-1.5 rounded-lg bg-esports-900 border border-amber-500/40 text-xs text-amber-400 font-mono font-bold text-right">
+                        <span class="text-[11px] text-slate-500">Ks</span>
+                    </div>
+                    <button onclick="deleteAdminPriceRow(${gIdx}, ${sIdx}, ${idx})" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400" title="删除">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                `;
+                container.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function editItemData(gIdx, sIdx, idx, field, value) {
+            catalog[gIdx].subSections[sIdx].items[idx][field] = value;
+            persistCatalog();
+            showToast('已自动保存修改');
+        }
+
+        function addAdminPriceRow() {
+            const val = document.getElementById('admin-section-select').value;
+            const [gIdx, sIdx] = val.split('|').map(Number);
+            catalog[gIdx].subSections[sIdx].items.unshift({
+                id: 'item_' + Date.now(),
+                name: '新档位名称',
+                price: 10000
+            });
+            persistCatalog();
+            renderAdminPriceRows();
+            showToast('已新增档位，请修改名称和价格');
+        }
+
+        function deleteAdminPriceRow(gIdx, sIdx, idx) {
+            catalog[gIdx].subSections[sIdx].items.splice(idx, 1);
+            persistCatalog();
+            renderAdminPriceRows();
+            showToast('已删除该档位');
+        }
+
+        function uploadAdminQr(event, key) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 420;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                        else { w = Math.round(w * maxDim / h); h = maxDim; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    settings.payments[key].qr = canvas.toDataURL('image/jpeg', 0.82);
+                    persistSettings();
+                    document.getElementById(`btn-rm-qr-${key}`).classList.remove('hidden');
+                    showToast(`${settings.payments[key].label} 二维码已上传`);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removeAdminQr(key) {
+            settings.payments[key].qr = '';
+            persistSettings();
+            document.getElementById(`btn-rm-qr-${key}`).classList.add('hidden');
+            showToast(`已移除 ${settings.payments[key].label} 二维码`);
+        }
+
+        function saveAdminPayments() {
+            ['kpay', 'wave', 'uqb'].forEach(k => {
+                settings.payments[k].number = document.getElementById(`inp-pay-num-${k}`).value.trim();
+                settings.payments[k].name = document.getElementById(`inp-pay-name-${k}`).value.trim();
+            });
+            persistSettings();
+            renderPaymentCards();
+            lucide.createIcons();
+            showToast('收款账号已保存');
+        }
+
+        function saveAdminGeneral() {
+            settings.shopTitle = document.getElementById('inp-shop-title').value.trim() || '黎明之巅 · 极速代充价目表';
+            settings.contactTip = document.getElementById('inp-contact-tip').value.trim() || '转账后请发截图联系客服';
+            const newPin = document.getElementById('inp-admin-pin').value.trim();
+            if (newPin) {
+                settings.adminPin = newPin;
+                document.getElementById('inp-admin-pin').value = '';
+            }
+            persistSettings();
+            renderPage();
+            showToast('店铺设置已保存');
+        }
+
+        function exportConfigJson() {
+            const data = { catalog, settings, exportedAt: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pricelist-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('配置文件已导出');
+        }
+
+        function importConfigJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.catalog)) {
+                        catalog = data.catalog;
+                        persistCatalog();
+                    }
+                    if (data.settings) {
+                        settings = { ...DEFAULT_SETTINGS, ...data.settings };
+                        persistSettings();
+                    }
+                    renderPage();
+                    openAdminEditorModal();
+                    showToast('配置已成功导入');
+                } catch (err) {
+                    showToast('文件格式错误');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function resetDefaultCatalog() {
+            catalog = JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+            settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+            persistCatalog();
+            persistSettings();
+            closeAdminPanel();
+            showToast('已恢复默认价格表');
+        }
+
+        // ==========================================
+        // 6. 剪贴板复制与 Toast 提示
+        // ==========================================
+        function copyNumber(num, label) {
+            if (!num) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = num;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`已复制号码 (${label}: ${num})`);
+            } catch (e) {
+                showToast('复制失败，请长按号码复制');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        // 初始化启动
+        window.addEventListener('DOMContentLoaded', () => {
+            initData();
+            renderPage();
+        });
+    </script>
+</body>
+</html>
